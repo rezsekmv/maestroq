@@ -9,8 +9,14 @@ export const MIN_ANDROID_CLEARSTATE_VERSION = "1.1.30";
 
 const VERSION_LINE = /maestro-runner\s+v?(\d+\.\d+\.\d+)/;
 
-export async function readRunnerVersion(bin = "maestro-runner"): Promise<string | undefined> {
-  const result = await execa(bin, ["--version"], { reject: false, timeout: 10_000 });
+export async function readRunnerVersion(
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<string | undefined> {
+  const result = await execa("maestro-runner", ["--version"], {
+    env,
+    reject: false,
+    timeout: 10_000,
+  });
   return VERSION_LINE.exec(result.stdout ?? "")?.[1];
 }
 
