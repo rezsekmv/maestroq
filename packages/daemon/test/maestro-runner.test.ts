@@ -68,6 +68,21 @@ exit 0
     ]);
   });
 
+  it("passes devices[].driver as --driver before `test`", async () => {
+    installFakeRunner("exit 0");
+    await runMaestro({
+      spec,
+      device: { udid: "ABC-123", platform: "ios", headless: false, driver: "wda" },
+      runner: "maestro-runner",
+      artifactDir: join(dir, "artifacts"),
+      logSink: () => undefined,
+      onChildStart: () => undefined,
+      finalizeTimeoutMs: 500,
+    });
+    const recorded = readFileSync(argsFile, "utf8").trim().split("\n");
+    expect(recorded.slice(6, 9)).toEqual(["--driver", "wda", "test"]);
+  });
+
   it("does not arm the finalize watchdog when sentinel appears", async () => {
     installFakeRunner(`
 echo "Waiting for flows to complete..."

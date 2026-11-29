@@ -1,5 +1,6 @@
 import type { DeviceConfig, JobSpec, Runner } from "@maestroq/core";
 import { execa } from "execa";
+import { androidClearStateWarning, readRunnerVersion } from "./runner-version.js";
 
 export interface MaestroOptions {
   spec: JobSpec;
@@ -47,6 +48,7 @@ export async function runMaestro(opts: MaestroOptions): Promise<MaestroResult> {
             device.udid,
             "--output",
             artifactDir,
+            ...(device.driver ? ["--driver", device.driver] : []),
             "test",
             ...spec.flows,
           ],
@@ -65,10 +67,18 @@ export async function runMaestro(opts: MaestroOptions): Promise<MaestroResult> {
           ],
         };
 
+  const env = { ...process.env, ...spec.env };
+  if (runner === "maestro-runner" && device.platform === "android") {
+    const version = await readRunnerVersion(env);
+    logSink(`[maestro] maestro-runner version: ${version ?? "unknown"}`);
+    const warning = androidClearStateWarning(version);
+    if (warning) logSink(warning);
+  }
+
   logSink(`[maestro] ${bin} ${args.join(" ")}`);
   const child = execa(bin, args, {
     cwd: spec.cwd,
-    env: { ...process.env, ...spec.env },
+    env,
     all: true,
     reject: false,
     detached: true,
