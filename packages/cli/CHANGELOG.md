@@ -1,5 +1,13 @@
 # maestroq
 
+## 0.4.2
+
+### Patch Changes
+
+- Updated dependencies [a1c88e2]
+  - @maestroq/daemon@0.4.2
+  - @maestroq/core@0.4.2
+
 ## 0.4.1
 
 ### Patch Changes
