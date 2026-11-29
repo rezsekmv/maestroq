@@ -27,6 +27,10 @@ export const DeviceConfigSchema = z.object({
   // rendering avoids it. Set `host` only on hosts with a real GL stack
   // (x86 Linux) where it's both stable and faster.
   gpu: z.enum(["host", "swiftshader_indirect", "auto"]).optional(),
+  // maestro-runner only: passed as `--driver <name>`. maestro-runner 1.1.28
+  // switched both platforms' default to `devicelab`; this pins a driver per
+  // device (e.g. `uiautomator2` / `wda`) across runner upgrades.
+  driver: z.string().min(1).optional(),
 });
 export type DeviceConfig = z.infer<typeof DeviceConfigSchema>;
 

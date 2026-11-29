@@ -159,6 +159,12 @@ After a `maestro test` run on iOS, the `maestro-driver-iosUITests-Runner` and `x
 
 Upstream `maestro test` hardcodes the host driver port (7001) and the WDA port — two iOS sims on the same Mac will collide regardless of which UDIDs are configured. Under `runner: maestro`, the dispatcher honors `config.defaults.max_concurrent_ios` (default `1`) by counting busy iOS workers in `tick()` and skipping idle iOS workers when the cap is reached (`dispatcher.ts`). Android stays fully parallel. Under `runner: maestro-runner`, every configured iOS worker dispatches; `max_concurrent_ios` is ignored (a startup log line notes this when the user has set a non-default value).
 
+### Android `launchApp: clearState` killed by remove-task (maestro-runner < 1.1.30)
+
+*Under `runner: maestro-runner`, Android only.* maestro-runner up to 1.1.29 runs `am force-stop`, `pm clear`, then launches at once. The clear removes the app's task while its activities are still closing; about a second later Android gives up waiting (`ActivityTaskManager: Destroy timeout of remove-task`) and kills every process of the package (`ActivityManager: Killing <pid>:<pkg> ... remove task`), including the launch that just started. The flow sits on the splash screen until its first `tapOn` times out. Which flows fail changes per run (maestroq#49: 2 to 10 of 41 per darts26 run).
+
+Fixed upstream in maestro-runner 1.1.30 (devicelab-dev/maestro-runner d80da60): stop the app and wait for its activities and windows to go before the clear, and wait for its task to go after. maestroq cannot fix this itself, because the clear and the launch happen inside the runner mid-flow. `runMaestro` logs the runner version for every Android job and a `WARN` when it is older than 1.1.30 (`lifecycle/runner-version.ts`). Keep maestro-runner at 1.1.30 or newer.
+
 ### Cancel must escalate
 
 Hung JVMs ignore SIGTERM. `worker.ts:cancel` sends SIGTERM, then schedules a 5 s SIGKILL fallback (gated by `process.kill(-pgid, 0)` to avoid killing a reused pid). Don't remove the escalation.
