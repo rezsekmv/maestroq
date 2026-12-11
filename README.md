@@ -140,6 +140,7 @@ The most common symptom-to-step mapping if something fails along the way:
 - [Architecture & lifecycle](docs/architecture.md)
 - [Service install (launchd / systemd)](docs/launchd.md)
 - [Notes for AI agent workflows](docs/ai-agents.md)
+- [maestro-runner limits for flow authors](docs/runner-limits.md): read before writing or repairing a flow
 - [Claude Code skill](integrations/claude-code/SKILL.md) — drop-in skill so agents auto-route Maestro runs through `maestroq`
 - [Contributor guide / invariants](AGENTS.md)
 
